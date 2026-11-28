@@ -4,7 +4,7 @@
   "private": true,
   "description": "Mazaya IT store app (iOS/Android shell for mazayatech.com.sa/app)",
   "scripts": {
-    "assets": "capacitor-assets generate --iconBackgroundColor '#ffffff' --splashBackgroundColor '#0b3954'",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#ffffff' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#ffffff'",
     "sync": "cap sync"
   },
   "dependencies": {

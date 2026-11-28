@@ -6,10 +6,10 @@
     "url": "https://mazayatech.com.sa/app/",
     "allowNavigation": ["mazayatech.com.sa", "*.mazayatech.com.sa", "*.moyasar.com", "*.tamara.co", "*.apple.com"]
   },
-  "ios": { "contentInset": "never", "backgroundColor": "#0b3954" },
+  "ios": { "contentInset": "never", "backgroundColor": "#ffffff" },
   "android": { "backgroundColor": "#0b3954" },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#0b3954", "showSpinner": false },
+    "SplashScreen": { "launchShowDuration": 700, "backgroundColor": "#ffffff", "showSpinner": false },
     "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
   }
 }
