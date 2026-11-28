@@ -6,6 +6,8 @@ workflows:
     integrations:
       app_store_connect: mazaya_asc   # اسم ربط App Store Connect داخل Codemagic
     environment:
+      vars:
+        APP_STORE_APPLE_ID: 6840209188
       node: 20
       xcode: latest
       ios_signing:
