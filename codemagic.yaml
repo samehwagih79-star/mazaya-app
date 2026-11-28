@@ -1,0 +1,47 @@
+workflows:
+  ios-release:
+    name: Mazaya iOS → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: mazaya_asc   # اسم ربط App Store Connect داخل Codemagic
+    environment:
+      node: 20
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: sa.com.mazayatech.app
+    scripts:
+      - name: Install
+        script: npm install
+      - name: App icon & splash
+        script: |
+          mkdir -p assets
+          curl -fsSL -o assets/icon-only.png "https://cdn358-fc.mazayatech.com.sa/genimage/358-shahos/2026/11/28025916/mazaya-app-icon-1024.png"
+          cp assets/icon-only.png assets/icon-foreground.png
+          cp assets/icon-only.png assets/splash.png
+      - name: Add iOS platform
+        script: |
+          npx cap add ios
+          npm run assets
+          npx cap sync ios
+      - name: Info.plist (Arabic + permissions text)
+        script: |
+          PL=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName مزايا" $PL
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string ar" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
+      - name: Signing
+        script: xcode-project use-profiles
+      - name: Build number
+        script: |
+          cd ios/App
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0) + 1))
+      - name: Build IPA
+        script: xcode-project build-ipa --workspace "ios/App/App.xcworkspace" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
