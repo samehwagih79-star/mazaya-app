@@ -4,12 +4,34 @@
   "webDir": "www",
   "server": {
     "url": "https://mazayatech.com.sa/app/",
-    "allowNavigation": ["mazayatech.com.sa", "*.mazayatech.com.sa", "*.moyasar.com", "*.tamara.co", "*.apple.com"]
+    "allowNavigation": [
+      "mazayatech.com.sa",
+      "*.mazayatech.com.sa",
+      "*.moyasar.com",
+      "*.tamara.co",
+      "*.apple.com"
+    ]
   },
-  "ios": { "contentInset": "never", "backgroundColor": "#ffffff" },
-  "android": { "backgroundColor": "#0b3954" },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffffff"
+  },
+  "android": {
+    "backgroundColor": "#0b3954"
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 700, "backgroundColor": "#ffffff", "showSpinner": false },
-    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
-  }
+    "SplashScreen": {
+      "launchShowDuration": 700,
+      "backgroundColor": "#ffffff",
+      "showSpinner": false
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  },
+  "appendUserAgent": " MazayaApp/1.0"
 }
