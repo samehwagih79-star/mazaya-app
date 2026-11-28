@@ -56,7 +56,7 @@ workflows:
   android-test:
     name: Mazaya Android → test APK
     max_build_duration: 45
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     environment:
       node: 20
       java: 21
@@ -68,9 +68,10 @@ workflows:
           mkdir -p assets
           curl -fsSL -o assets/icon-only.png "https://cdn358-fc.mazayatech.com.sa/genimage/358-shahos/2026/11/28025916/mazaya-app-icon-1024.png"
           cp assets/icon-only.png assets/icon-foreground.png
-          convert -size 1024x1024 xc:white assets/icon-background.png
+          cp assets/icon-only.png assets/icon-background.png
           # splash: small centred logo on white
-          convert assets/icon-only.png -resize 620x620 -background white -gravity center -extent 2732x2732 assets/splash.png
+          sips -z 620 620 assets/icon-only.png --out /tmp/logo-small.png
+          sips -p 2732 2732 --padColor FFFFFF /tmp/logo-small.png --out assets/splash.png
           cp assets/splash.png assets/splash-dark.png
       - name: Add Android platform
         script: |
