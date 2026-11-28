@@ -10,9 +10,6 @@ workflows:
         APP_STORE_APPLE_ID: 6840209188
       node: 20
       xcode: latest
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: sa.com.mazayatech.app
     scripts:
       - name: Install
         script: npm install
@@ -34,7 +31,12 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string ar" $PL || true
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
       - name: Signing
-        script: xcode-project use-profiles
+        script: |
+          keychain initialize
+          ssh-keygen -t rsa -b 2048 -m PEM -f "$HOME/cert_key" -q -N ""
+          app-store-connect fetch-signing-files "sa.com.mazayatech.app" --type IOS_APP_STORE --create --certificate-key=@file:$HOME/cert_key
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Build number
         script: |
           cd ios/App
