@@ -91,7 +91,7 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       android_signing:
-        - mazaya_upload   # المفتاح المرفوع في Codemagic › Code signing identities › Android keystores
+        - mazaya_upload
       node: 20
       java: 21
     scripts:
