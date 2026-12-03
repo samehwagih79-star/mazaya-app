@@ -84,3 +84,64 @@ workflows:
           ./gradlew assembleDebug
     artifacts:
       - android/app/build/outputs/**/*.apk
+
+  android-release:
+    name: Mazaya Android → Google Play AAB
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    environment:
+      android_signing:
+        - mazaya_upload   # المفتاح المرفوع في Codemagic › Code signing identities › Android keystores
+      node: 20
+      java: 21
+    scripts:
+      - name: Install
+        script: npm install
+      - name: App icon & splash
+        script: |
+          mkdir -p assets
+          curl -fsSL -o assets/icon-only.png "https://cdn358-fc.mazayatech.com.sa/genimage/358-shahos/2026/11/28025916/mazaya-app-icon-1024.png"
+          cp assets/icon-only.png assets/icon-foreground.png
+          cp assets/icon-only.png assets/icon-background.png
+          sips -z 620 620 assets/icon-only.png --out /tmp/logo-small.png
+          sips -p 2732 2732 --padColor FFFFFF /tmp/logo-small.png --out assets/splash.png
+          cp assets/splash.png assets/splash-dark.png
+      - name: Add Android platform
+        script: |
+          npx cap add android
+          npm run assets
+          npx cap sync android
+      - name: App name, version and release signing
+        script: |
+          # Arabic launcher name
+          sed -i '' 's|<string name="app_name">.*</string>|<string name="app_name">مزايا</string>|' android/app/src/main/res/values/strings.xml
+          sed -i '' 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">مزايا</string>|' android/app/src/main/res/values/strings.xml
+          # versionCode = Codemagic build number, versionName 1.0
+          sed -i '' -E "s/versionCode [0-9]+/versionCode ${BUILD_NUMBER:-1}/" android/app/build.gradle
+          sed -i '' -E 's/versionName "[^"]*"/versionName "1.0"/' android/app/build.gradle
+          # sign the release with the upload key from Codemagic
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("CM_KEYSTORE_PATH"))
+                      storePassword System.getenv("CM_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("CM_KEY_ALIAS")
+                      keyPassword System.getenv("CM_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+          grep -n "versionCode\|versionName\|targetSdk" android/app/build.gradle android/variables.gradle || true
+      - name: Build AAB
+        script: |
+          cd android
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
