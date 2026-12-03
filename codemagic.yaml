@@ -91,7 +91,7 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       android_signing:
-        - mazaya_upload
+        - " mazaya_upload"   # the reference was saved in Codemagic with a leading space
       node: 20
       java: 21
     scripts:
