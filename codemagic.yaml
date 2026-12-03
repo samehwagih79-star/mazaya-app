@@ -121,6 +121,10 @@ workflows:
           sed -i '' -E 's/versionName "[^"]*"/versionName "1.0"/' android/app/build.gradle
           # Google Play automatic protection needs minSdk 24 or higher
           sed -i '' -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' android/variables.gradle
+          # Google Play requires targetSdk 36 for new apps (since 31 Aug 2026)
+          sed -i '' -E 's/compileSdkVersion = [0-9]+/compileSdkVersion = 36/' android/variables.gradle
+          sed -i '' -E 's/targetSdkVersion = [0-9]+/targetSdkVersion = 36/' android/variables.gradle
+          echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
           # sign the release with the upload key from Codemagic
           cat >> android/app/build.gradle <<'GRADLE'
 
